@@ -27,7 +27,7 @@ const todos = [
     1,
     "high",
     day(-1),
-    false,
+    true,
     "Push the last fix and check the README first.",
   ],
 
