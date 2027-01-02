@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { db, save } from "../db.js";
-import { validateNewList } from "../validators/list.js";
+import { validateListPatch, validateNewList } from "../validators/list.js";
 import { HttpError } from "../errors.js";
 
 const router = Router();
@@ -26,6 +26,34 @@ router.post("/", async (req, res) => {
     .status(201)
     .location(`/api/lists/${list.id}`)
     .json({ ...list, openCount: 0 });
+});
+
+router.patch("/:id", async (req, res) => {
+  const id = req.params.id;
+  const list = /^\d+$/.test(id)
+    ? db.lists.find((list) => list.id === Number(id))
+    : undefined;
+
+  if (!list) {
+    throw new HttpError(404, "List not found");
+  }
+  const changes = validateListPatch(req.body);
+
+  if (changes.name !== undefined) {
+    const duplicate = db.lists.some((item) => {
+      item.id !== list.id &&
+        item.name.toLowerCase() === changes.name.toLowerCase();
+    });
+    if (duplicate) {
+      throw new HttpError(409, "A list with this name already exists");
+    }
+  }
+  Object.assign(list, changes);
+  await save();
+  const openCount = db.todos.filter(
+    (todo) => todo.listId === list.id && !todo.completed,
+  ).length;
+  res.json({ ...list, openCount });
 });
 
 router.get("/", (req, res) => {
