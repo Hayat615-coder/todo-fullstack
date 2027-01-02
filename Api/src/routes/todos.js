@@ -21,13 +21,11 @@ router.get("/", (req, res) => {
     });
   }
   if (details.length > 0) {
-    throw new HttpError(400, "validation failed.", details);
+    throw new HttpError(400, "validation failed", details);
   }
-  const filteredTodos = filterTodos(db.todos, view);
+  let filteredTodos = filterTodos(db.todos, view);
   if (priority !== undefined) {
-    filteredTodos = filteredTodos.filter(
-      (todos) => todos.priority === priority,
-    );
+    filteredTodos = filteredTodos.filter((todo) => todo.priority === priority);
   }
   res.json(sortTodos(filteredTodos));
 });
