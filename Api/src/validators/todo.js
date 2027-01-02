@@ -105,4 +105,40 @@ export function validateTodoPatch(body, list) {
   }
   const details = [];
   const changes = {};
+
+  if (Object.hasOwn(body, "title")) {
+    if (
+      typeof body.title !== "string" ||
+      body.title.trim().length < 1 ||
+      body.title.trim().length > 100
+    ) {
+      details.push({
+        field: "title",
+        message: "title must be 1 to 100 characters",
+      });
+    } else {
+      changes.title = body.title.trim();
+    }
+  }
+
+  if (Object.hasOwn(body, "notes")) {
+    if (typeof body.notes !== "string" || body.notes.trim().length > 500) {
+      details.push({
+        field: "notes",
+        message: "notes must be text, up to 500 characters",
+      });
+    } else {
+      changes.notes = body.notes.trim();
+    }
+  }
+  if (Object.hasOwn(body, "completed")) {
+    if (typeof body.completed !== "boolean") {
+      details.push({
+        field: "completed",
+        message: "completed must be true or false",
+      });
+    } else {
+      changes.completed = body.completed;
+    }
+  }
 }
