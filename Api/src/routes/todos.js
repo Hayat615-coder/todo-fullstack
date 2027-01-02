@@ -4,7 +4,13 @@ import { filterTodos, sortTodos } from "../lib/todos.js";
 import { HttpError } from "../errors.js";
 const router = Router();
 router.get("/", (req, res) => {
-  const { view = "all", priority, listId, q = "" } = req.query; //If the URL has no view, it defaults to "all".
+  const {
+    view = "all",
+    priority,
+    listId,
+    q = "",
+    sort = "duedate",
+  } = req.query; //If the URL has no view, it defaults to "all".
   const details = [];
   const allowedViews = ["all", "today", "upcoming", "completed"];
 
@@ -18,6 +24,12 @@ router.get("/", (req, res) => {
     details.push({
       field: "priority",
       message: "priority must be low, medium or high",
+    });
+  }
+  if (!["dueDate", "priority", "createdAt"].includes(sort)) {
+    details.push({
+      field: "sort",
+      message: "sort must be dueDate, priority or createdAt",
     });
   }
   if (details.length > 0) {
@@ -53,6 +65,6 @@ router.get("/", (req, res) => {
         todo.notes.toLowerCase().includes(search),
     );
   }
-  res.json(sortTodos(filteredTodos));
+  res.json(sortTodos(filteredTodos, sort));
 });
 export default router;
