@@ -4,7 +4,7 @@ import { filterTodos, sortTodos } from "../lib/todos.js";
 import { HttpError } from "../errors.js";
 const router = Router();
 router.get("/", (req, res) => {
-  const { view = "all", priority } = req.query; //If the URL has no view, it defaults to "all".
+  const { view = "all", priority, listId } = req.query; //If the URL has no view, it defaults to "all".
   const details = [];
   const allowedViews = ["all", "today", "upcoming", "completed"];
 
@@ -26,6 +26,22 @@ router.get("/", (req, res) => {
   let filteredTodos = filterTodos(db.todos, view);
   if (priority !== undefined) {
     filteredTodos = filteredTodos.filter((todo) => todo.priority === priority);
+  }
+  if (
+    listId !== undefined &&
+    (typeof listId !== "string" ||
+      listId.trim() === "" ||
+      !Number.isFinite(Number(listId)))
+  ) {
+    details.push({
+      field: "listId",
+      message: "listId must be a valid number",
+    });
+  }
+  if (listId !== undefined) {
+    filteredTodos = filteredTodos.filter(
+      (todo) => todo.listId === Number(listId),
+    );
   }
   res.json(sortTodos(filteredTodos));
 });
