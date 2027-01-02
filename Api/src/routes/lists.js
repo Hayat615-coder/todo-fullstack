@@ -56,6 +56,31 @@ router.patch("/:id", async (req, res) => {
   res.json({ ...list, openCount });
 });
 
+router.delete("/:id", async (req, res) => {
+  const id = req.params.id;
+  const list = /^\d+$/.test(id)
+    ? db.lists.find((list) => list.id === Number(id))
+    : undefined;
+
+  if (!list) {
+    throw new HttpError(404, "List not found");
+  }
+
+  const now = new Date().toISOString();
+
+  db.todos.forEach((todo) => {
+    if (todo.listId === list.id) {
+      todo.listId = null;
+      todo.updatedAt = now;
+    }
+  });
+  db.lists = db.lists.filter((item) => item.id !== list.id);
+
+  await save();
+
+  res.status(204).end();
+});
+
 router.get("/", (req, res) => {
   const lists = db.lists.map((list) => {
     const openCount = db.todos.filter(
