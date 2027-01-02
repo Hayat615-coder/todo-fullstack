@@ -77,3 +77,32 @@ function isRealDate(value) {
     !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value
   );
 }
+export function validateTodoPatch(body, list) {
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    throw new HttpError(400, "validation failed", [
+      {
+        field: "body",
+        message: "Request body must be a JSON object",
+      },
+    ]);
+  }
+  const allowedFields = [
+    "title",
+    "notes",
+    "completed",
+    "priority",
+    "dueDate",
+    "listId",
+  ];
+  const hasChanges = allowedFields.some((field) => Object.hasOwn(body, field));
+  if (!hasChanges) {
+    throw new HttpError(400, "Validation failed", [
+      {
+        field: "body",
+        message: "send at least one field to change",
+      },
+    ]);
+  }
+  const details = [];
+  const changes = {};
+}
