@@ -1,6 +1,6 @@
 import { HttpError } from "../errors.js";
 
-export function validateNewTodo(body, list) {
+export function validateNewTodo(body, lists) {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     throw new HttpError(400, "validation failed", [
       {

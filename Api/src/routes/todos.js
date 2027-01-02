@@ -42,6 +42,18 @@ router.patch("/:id", async (req, res) => {
   res.json(todo);
 });
 
+router.delete("/completed", async (req, res) => {
+  const before = db.todos.length;
+
+  db.todos = db.todos.filter((todo) => !todo.completed);
+
+  const deleted = before - db.todos.length;
+
+  await save();
+
+  res.json({ deleted });
+});
+
 router.delete("/:id", async (req, res) => {
   const { id } = req.params;
 
@@ -60,25 +72,13 @@ router.delete("/:id", async (req, res) => {
   res.status(204).end();
 });
 
-router.delete("/completed", async (req, res) => {
-  const before = db.todos.length;
-
-  db.todos = db.todos.filter((todo) => !todo.completed);
-
-  const deleted = before - db.todos.length;
-
-  await save();
-
-  res.json({ deleted });
-});
-
 router.get("/", (req, res) => {
   const {
     view = "all",
     priority,
     listId,
     q = "",
-    sort = "duedate",
+    sort = "dueDate",
   } = req.query; //If the URL has no view, it defaults to "all".
   const details = [];
   const allowedViews = ["all", "today", "upcoming", "completed"];
