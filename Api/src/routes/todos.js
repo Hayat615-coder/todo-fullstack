@@ -1,8 +1,26 @@
 import { Router } from "express";
-import { db } from "../db.js";
+import { db, save } from "../db.js";
 import { filterTodos, sortTodos } from "../lib/todos.js";
 import { HttpError } from "../errors.js";
+import { validateNewTodo } from "../validators/todo.js";
 const router = Router();
+router.post("/", async (req, res) => {
+  const data = validateNewTodo(req.body, db.lists);
+  const now = new Date().toISOString();
+
+  const todo = {
+    id: db.nextTodoId++,
+    ...data,
+    completed: false,
+    createdAt: now,
+    updatedAt: now,
+    completedAt: null,
+  };
+  db.todos.push(todo);
+  await save();
+  res.status(201).location(`/api/todos/${todo.id}`).json(todo);
+});
+
 router.get("/", (req, res) => {
   const {
     view = "all",
