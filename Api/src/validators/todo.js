@@ -141,4 +141,43 @@ export function validateTodoPatch(body, list) {
       changes.completed = body.completed;
     }
   }
+
+  if (Object.hasOwn(body, "priority")) {
+    if (!["low", "medium", "high"].includes(priority)) {
+      details.push({
+        field: "priority",
+        message: "priority must be low, medium or high",
+      });
+    } else {
+      changes.priority = body.priority;
+    }
+  }
+
+  if (Object.hasOwn(body, "dueDate")) {
+    if (body.dueDate !== null && !isRealDate(body.dueDate)) {
+      details.push({
+        field: "dueDate",
+        message: "dueDate must be a real date like 2026-12-31",
+      });
+    } else {
+      changes.dueDate = body.dueDate;
+    }
+  }
+
+  if (Object.hasOwn(body, "listId")) {
+    if (body.listId !== null && !list.some((item) => item.id === body.listId)) {
+      details.push({
+        field: "listId",
+        message: "listId must be the id of an existing list",
+      });
+    } else {
+      changes.listId = body.listId;
+    }
+  }
+
+  if (details.length > 0) {
+    throw new HttpError(400, "Validation failed", details);
+  }
+
+  return changes;
 }
