@@ -2,7 +2,7 @@ import { Router } from "express";
 import { db, save } from "../db.js";
 import { filterTodos, sortTodos } from "../lib/todos.js";
 import { HttpError } from "../errors.js";
-import { validateNewTodo } from "../validators/todo.js";
+import { validateNewTodo, validateTodoPatch } from "../validators/todo.js";
 const router = Router();
 router.post("/", async (req, res) => {
   const data = validateNewTodo(req.body, db.lists);
@@ -19,6 +19,27 @@ router.post("/", async (req, res) => {
   db.todos.push(todo);
   await save();
   res.status(201).location(`/api/todos/${todo.id}`).json(todo);
+});
+
+router.patch("/:id", async (req, res) => {
+  const id = Number(req.params.id);
+  const todo = db.todos.find((todo) => todo.id === id);
+
+  if (!todo) {
+    throw new HttpError(404, "Todo not found");
+  }
+  const changes = validateTodoPatch(req.body, db.lists);
+  const now = new Date().toISOString();
+
+  if (changes.completed === true && !todo.completed) {
+    todo.completedAt = now;
+  } else if (changes.completed === false && todo.completed) {
+    todo.completedAt = null;
+  }
+  Object.assign(todo, changes);
+  todo.updatedAt = now;
+  await save();
+  res.json(todo);
 });
 
 router.get("/", (req, res) => {
