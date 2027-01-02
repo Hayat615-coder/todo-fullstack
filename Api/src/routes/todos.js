@@ -42,6 +42,36 @@ router.patch("/:id", async (req, res) => {
   res.json(todo);
 });
 
+router.delete("/:id", async (req, res) => {
+  const { id } = req.params;
+
+  const todo = /^\d+$/.test(id)
+    ? db.todos.find((todo) => todo.id === Number(id))
+    : undefined;
+
+  if (!todo) {
+    throw new HttpError(404, "Todo not found");
+  }
+
+  db.todos = db.todos.filter((item) => item.id !== todo.id);
+
+  await save();
+
+  res.status(204).end();
+});
+
+router.delete("/completed", async (req, res) => {
+  const before = db.todos.length;
+
+  db.todos = db.todos.filter((todo) => !todo.completed);
+
+  const deleted = before - db.todos.length;
+
+  await save();
+
+  res.json({ deleted });
+});
+
 router.get("/", (req, res) => {
   const {
     view = "all",
