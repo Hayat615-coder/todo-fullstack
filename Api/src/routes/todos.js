@@ -67,4 +67,16 @@ router.get("/", (req, res) => {
   }
   res.json(sortTodos(filteredTodos, sort));
 });
+router.get("/:id", (req, res) => {
+  const { id } = req.params;
+  const todo = /^\d+$/.test(id)
+    ? db.todos.find((todo) => todo.id === Number(id))
+    : undefined;
+
+  if (!todo) {
+    throw new HttpError(404, "Todo not found");
+  }
+
+  res.json(todo);
+});
 export default router;
