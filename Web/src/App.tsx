@@ -1,122 +1,84 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useEffect, useState } from "react";
+import { useUi } from "./stores/ui";
+import { useTodos } from "./hooks/todos";
+import { useLists } from "./hooks/lists";
+import { useStats } from "./hooks/stats";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const view = useUi((s) => s.view);
+  const listId = useUi((s) => s.listId);
+  const priority = useUi((s) => s.priority);
+  const search = useUi((s) => s.search);
+  const sort = useUi((s) => s.sort);
+  const showView = useUi((s) => s.showView);
+  const showList = useUi((s) => s.showList);
+  const setSearch = useUi((s) => s.setSearch);
+
+  const [debouncedSearch, setDebouncedSearch] = useState(search);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search);
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  const todos = useTodos({
+    view,
+    listId,
+    priority,
+    q: debouncedSearch,
+    sort,
+  });
+
+  const lists = useLists();
+  const stats = useStats();
+
+  if (todos.isPending || lists.isPending || stats.isPending) {
+    return <p>Loading...</p>;
+  }
+
+  if (todos.isError || lists.isError || stats.isError) {
+    return <p>Unable to load your todos.</p>;
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
+    <main>
+      <h1>Shiera Todo</h1>
+
+      <p>
+        {stats.data.open} open, {stats.data.completed} done
+      </p>
+
+      <nav>
+        <button onClick={() => showView("all")}>All todos</button>
+        <button onClick={() => showView("today")}>Today</button>
+        <button onClick={() => showView("upcoming")}>Upcoming</button>
+        <button onClick={() => showView("completed")}>Completed</button>
+      </nav>
+
+      <section>
+        {lists.data.map((list) => (
+          <button key={list.id} onClick={() => showList(list.id)}>
+            {list.name} ({list.openCount})
+          </button>
+        ))}
       </section>
 
-      <div className="ticks"></div>
+      <input
+        placeholder="Search"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+      />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+      <ul>
+        {todos.data.map((todo) => (
+          <li key={todo.id}>{todo.title}</li>
+        ))}
+      </ul>
+    </main>
+  );
 }
 
-export default App
+export default App;
